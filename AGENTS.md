@@ -1,5 +1,32 @@
 # Agent instructions
 
+## Independent review and human-only merges (maintainer direction, 2026-11-20)
+
+The [Round 16 policy](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/211#issuecomment-7042896529)
+supersedes the former conditional agent-merge authorization of 2026-11-16/18 and
+the #268 authority links recorded under it. **Agents must never merge pull
+requests in this repository; a human performs every merge.** Do not enable
+auto-merge, enter a merge queue, use another agent or service as a merge proxy,
+or push directly to the default branch as a substitute for merging a PR. Model
+review never grants an agent merge authority; preserve platform protections and
+do not forge approval or work around repository permissions.
+
+Every PR receives independent review from another actual model. A different
+model family is preferred (for example Codex or Gemini reviewing Qwen work, or
+Qwen reviewing Codex work), but family diversity is a preference, not a hard
+requirement; a second session of the same model is not another model. Record
+actual author/reviewer model identities and never invent review provenance.
+
+Agents keep monitoring CI and fixing failures and actionable review findings:
+read the overall review and every inline finding, fix in new commits, reply with
+disposition and evidence, resolve handled threads and acknowledge clean reviews.
+Validate the current head after changes and hand the human exact head/base,
+review, CI, dependency and remaining-risk information. Missing, failed and
+NOT_RUN checks are not passes. This grants no contract adoption, curator
+acceptance, release, publication or deployment authority — those gates are
+unchanged. Earlier rounds' authorized merges and dated receipts remain accurate
+historical facts, not future permission.
+
 ## Current repository context
 
 This repository owns core GFF3 syntax/structure, ontology and optional biology
@@ -135,11 +162,11 @@ maintainer actions; a spec, plan or task list never authorizes them.
 
 ## Licensing policy
 
-**Software (new project-owned code from March 2025 onward):** MPL-2.0 — the family standard
-for new software contributions. David Molik left USDA in February 2025; contributions before
-that date carry public-domain / PDDL-era terms within the United States. The project's
-`LICENSE` file documents the provenance split between these eras. Do not normalize old
-notices to the new license, and do not "clean up" a historical PDDL/public-domain line.
+**Software (new project-owned contributions from March 2025 onward):** MPL-2.0.
+The `LICENSE` file retains the earlier MIT notice and permissions; preserve them
+verbatim. No USDA government-work status is asserted for this repository. Do not
+import companion repositories' public-domain / PDDL provenance split or revoke
+prior MIT grants. Third-party material retains its own terms and attribution.
 
 **Test datasets and generated databases:** ODbL-1.0 (Open Database License) for newly created
 project-owned database collections where the project has authority to grant database rights.
@@ -151,7 +178,7 @@ where the project holds relevant rights.
 compilation of a database — not individual sequences, images, articles, books or other
 constituent works within it. Document the applicable terms for each source's constituent
 material separately. A project cannot grant ODbL-1.0 over third-party sequence data,
-NCBI-published records, INSDC minimum-specification texts, Gene Ontology terms, or any
+NCBI-published records, INSDC minimum-specification texts, Sequence Ontology terms, or any
 biological resource that was not authored by the project. The `data/so.json.gz` ontology
 bundle and upstream GFF3 specification retain their own licenses.
 
@@ -215,7 +242,7 @@ replace runtime pins with latest without checking the supported matrix.
 
 ### Code review on a PR
 
-When a PR receives code review (human or Copilot):
+When a PR receives code review (human or model):
 
 1. Read the overall review and every inline comment before changing anything.
 2. Make each fix in a **new commit**. Do not amend or force-push over reviewed
@@ -227,5 +254,6 @@ When a PR receives code review (human or Copilot):
 6. Treat optional suggestions as required unless they are genuinely out of
    scope; state why and link a follow-up issue.
 
-Do not push to a repository's main branch or merge a PR without maintainer
-approval.
+Do not push directly to the default branch. PR merges are performed only by a
+human maintainer (agents never merge, per the human-only merges section above);
+adoption and publication keep their separate gates.

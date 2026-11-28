@@ -1295,7 +1295,7 @@ case(
     "valid",
     [
         V,
-        t("ctg1 . mRNA 1 90 . + . ID=t1"),
+        t("ctg1 . mRNA 1 120 . + . ID=t1"),
         t("ctg1 . CDS 1 30 . + 0 ID=c1;Parent=t1"),
         t("ctg1 . CDS 31 90 . + 0 ID=c1;Parent=t1"),
         t("ctg1 . CDS 91 120 . + 0 ID=c1;Parent=t1"),
@@ -1338,6 +1338,25 @@ case(
     section="Column 9: ID; Summary design objective 6 (disjunct regions)",
     description="One line repeated: the two intervals of the ID are identical, "
     "which describes one feature twice (an overlap, not a disjunct pair).",
+)
+case(
+    "str-015-circular-origin",
+    "valid",
+    [
+        V,
+        "##sequence-region c 1 1000",
+        t("c . region 1 1000 . + . ID=r;Is_circular=true"),
+        t("c . CDS 990 1010 . + 0 ID=c1"),
+        t("c . CDS 5 20 . + 0 ID=c1"),
+    ],
+    rule="GFF-STR-015",
+    findings=[f("GFF-STR-015", "warning", 5)],
+    status="proposed",
+    open_question="GFF-STR-015",
+    section="Column 9: ID, Is_circular; Summary design objective 6 (disjunct regions)",
+    description="On the circular 1..1000, 990..1010 runs past the end and "
+    "continues at 1, covering 990..1000 and 1..10, so it shares 5..10 with the "
+    "second segment of the same CDS.",
 )
 
 # Sequence Ontology (bundled so.obo data-version 2026-08-07)
@@ -2132,7 +2151,18 @@ def check_cases():
 
 def write(output):
     check_cases()
-    output = Path(output)
+    if __name__ == "__main__" and not __package__:
+        from build_output import safe_output
+    else:
+        from scripts.build_output import safe_output
+
+    # Only the explicit generated conformance tree may contain tracked outputs.
+    # A custom output must not overlap source or Git metadata.
+    output = safe_output(output, ROOT, allowed_tracked=(ROOT / "conformance",))
+    for name in GENERATED_DIRECTORIES:
+        target = output / name
+        if target.is_symlink() or (target / ".git").exists():
+            raise ValueError("generated subdirectory is a symlink or repository")
     output.mkdir(parents=True, exist_ok=True)
     for name in GENERATED_DIRECTORIES:
         shutil.rmtree(output / name, ignore_errors=True)
@@ -2152,13 +2182,18 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     args = parser.parse_args(argv)
-    write(args.output)
+    try:
+        write(args.output)
+    except ValueError as error:
+        print(f"make_conformance: {error}", file=sys.stderr)
+        return 1
     print(
         f"wrote {len(CASES)} cases and {len(PROFILE_CASES)} profile cases to "
         f"{args.output}",
         file=sys.stderr,
     )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

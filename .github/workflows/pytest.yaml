@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        python: ['3.9', '3.13']
+        python: ['3.9', '3.12', '3.13']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -50,6 +50,11 @@ jobs:
           cd /tmp
           /tmp/wheel-check/bin/gff3-validate --version
           /tmp/wheel-check/bin/gff3-validate "$GITHUB_WORKSPACE/tests/fixtures/valid/canonical_gene.gff3"
+          /tmp/wheel-check/bin/python "$GITHUB_WORKSPACE/scripts/check_header_fixtures.py" \
+            --gff3-validate /tmp/wheel-check/bin/gff3-validate --mode unavailable
+          /tmp/wheel-check/bin/python -m pip install "$(find "$GITHUB_WORKSPACE/dist" -maxdepth 1 -name '*.whl' -print -quit)[headers]"
+          /tmp/wheel-check/bin/python "$GITHUB_WORKSPACE/scripts/check_header_fixtures.py" \
+            --gff3-validate /tmp/wheel-check/bin/gff3-validate --mode checked
 
   web:
     # The in-browser page's engine (the wheel in Pyodide, through web/glue.js)
@@ -72,6 +77,8 @@ jobs:
           poetry install
       - name: Build web/dist
         run: poetry run python scripts/build_web.py
+      - name: Page input and report attribution
+        run: node web/test/app-state.mjs
       - name: Pyodide parity with the CLI
         run: |
           (cd web/test && npm ci --no-audit --no-fund)
