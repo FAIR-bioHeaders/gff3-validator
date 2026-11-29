@@ -227,6 +227,29 @@ Use the Python/Node versions in the current CI workflow. Python 3.9 jobs require
 an image with available interpreter builds (currently Ubuntu 24.04); do not
 replace runtime pins with latest without checking the supported matrix.
 
+## Deposition and archival
+
+The authoritative federation-wide strategy is
+[`docs/DEPOSITION-STRATEGY.md`](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/blob/main/docs/DEPOSITION-STRATEGY.md)
+in FAIR-bioHeaders-Specification. K-REx is first choice for white papers,
+technical reports and grey literature; CaltechDATA is the proposed primary
+destination for microPublication-linked genomic datasets; Zenodo archives
+versioned software/specification releases and standalone reusable datasets; books
+remain in the separate Fulcrum lane.
+
+For this repository: per-project Zenodo release archive; v0.1.0 has a GitHub release but no Zenodo deposit yet, so connect the integration or deposit manually per #299.
+
+Distinguish proposed destination, prepared draft, uploaded files, published record
+and accepted community membership. Preserve historical releases, permissions and
+third-party notices. MPL-2.0 applies to applicable software contributions; ODbL
+is project policy for appropriate newly generated project-owned
+datasets/databases, while individual fixtures, schemas and snapshots are not
+automatically databases. Neither software nor database policy automatically
+determines a report's prose license or relicenses third-party material. This
+guidance authorizes no deposit, DOI reservation/registration, publication or
+external account change. Track operational routing in FAIR-bioHeaders/FAIR-bioHeaders-Specification#311 and the Zenodo ledger
+in FAIR-bioHeaders/FAIR-bioHeaders-Specification#299.
+
 ## Issue, project and code-review behavior
 
 ### Issues and the connected project
