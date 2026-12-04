@@ -35,8 +35,13 @@ R4_CANONICAL_SINCE = (0, 13, 1)
 
 
 def version_tuple(text):
+    """``(major, minor, patch)`` from a toolkit version, or ``None`` if unparseable.
+
+    ``toolkit_version()`` returns ``"unknown"`` when ``bioheaders`` has no
+    ``__version__``; that must not silently select a branch.
+    """
     match = re.match(r"(\d+)\.(\d+)\.(\d+)", text or "")
-    return tuple(int(part) for part in match.groups()) if match else (0, 0, 0)
+    return tuple(int(part) for part in match.groups()) if match else None
 
 
 def rules(report, layer_rules=None):
@@ -91,7 +96,11 @@ def test_stale_genome_is_an_error_but_the_file_itself_is_consistent():
         SUITE / CASES["hdr-009-stale-genome"]["file"], genome=str(GENOME_FHR)
     )
     found = rules(report)
-    if version_tuple(toolkit_version()) >= R4_CANONICAL_SINCE:
+    version = version_tuple(toolkit_version())
+    assert (
+        version is not None
+    ), f"unparseable fair-bioheaders version: {toolkit_version()!r}"
+    if version >= R4_CANONICAL_SINCE:
         assert found == ["HDR-007"]
         assert "canonical" in report.findings[0].message
     else:
