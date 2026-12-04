@@ -1728,7 +1728,20 @@ def genome_fhr():
 
 
 GENOME_FHR_BYTES, GENOME_FHR_CHECKSUM = genome_fhr()
+# Two deliberately wrong parent checksums, kept as separate frozen lanes.
+#
+# STALE_CHECKSUM is the historical v0.4.0-era bytes: "B"*43 + "=" is *not*
+# canonical base64 (the last character before "=" must be one of AEIMQUYcgkosw048).
+# Toolkit 0.13.1 adopted the R4 canonical-checksum rule, so from that release
+# header_report rejects the header itself (HDR-007) and never reaches the genome
+# link, while earlier toolkits report HDR-009. The bytes stay frozen on purpose.
+#
+# CANONICAL_STALE_CHECKSUM is the same wrong value in canonical form ("A"*43 +
+# "="). It keeps the intended HDR-009 meaning under every toolkit release from
+# 0.7.0 to 0.14.0 (measured; issue #48). There is no 0.13.0 release, so the
+# boundary is measured between 0.12.0 and 0.13.1.
 STALE_CHECKSUM = "B" * 43 + "="  # A placeholder for an older genome version.
+CANONICAL_STALE_CHECKSUM = "A" * 43 + "="  # Canonical base64, still the wrong genome.
 
 
 def fhgff3_header(
@@ -1853,6 +1866,18 @@ header_case(
     "HDR-009",
     "error",
     "The annotates checksum names another genome version than genomes/genome.fhr.fa.",
+    genome=GENOME_FHR,
+)
+header_case(
+    "hdr-009-stale-genome-canonical",
+    "invalid",
+    fhgff3_file(header=fhgff3_header(genome_checksum=CANONICAL_STALE_CHECKSUM)),
+    "HDR-009",
+    "error",
+    "Canonical base64, still the wrong genome: the annotates checksum names "
+    "another genome version than genomes/genome.fhr.fa. Carries HDR-009 under "
+    "every toolkit release (the frozen noncanonical case reports HDR-007 from "
+    "0.13.1, which enforces the R4 canonical-checksum rule).",
     genome=GENOME_FHR,
 )
 header_case(

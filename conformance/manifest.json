@@ -1915,6 +1915,24 @@
       "description": "The annotates checksum names another genome version than genomes/genome.fhr.fa."
     },
     {
+      "id": "hdr-009-stale-genome-canonical",
+      "file": "invalid/hdr-009-stale-genome-canonical.gff3",
+      "expected": "invalid",
+      "rule": "HDR-009",
+      "findings": [
+        {
+          "rule": "HDR-009",
+          "level": "error",
+          "line": null
+        }
+      ],
+      "section": "FHR-Specification docs/FHGFF3.md",
+      "status": "extension:fhgff3",
+      "genome": "genomes/genome.fhr.fa",
+      "headers": "checked",
+      "description": "Canonical base64, still the wrong genome: the annotates checksum names another genome version than genomes/genome.fhr.fa. Carries HDR-009 under every toolkit release (the frozen noncanonical case reports HDR-007 from 0.13.1, which enforces the R4 canonical-checksum rule)."
+    },
+    {
       "id": "hdr-010-species-disagrees",
       "file": "valid/hdr-010-species-disagrees.gff3",
       "expected": "valid",
