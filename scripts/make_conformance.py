@@ -1738,7 +1738,8 @@ GENOME_FHR_BYTES, GENOME_FHR_CHECKSUM = genome_fhr()
 #
 # CANONICAL_STALE_CHECKSUM is the same wrong value in canonical form ("A"*43 +
 # "="). It keeps the intended HDR-009 meaning under every toolkit release from
-# 0.7.0 to 0.14.0 (measured; issue #48).
+# 0.7.0 to 0.14.0 (measured; issue #48). There is no 0.13.0 release, so the
+# boundary is measured between 0.12.0 and 0.13.1.
 STALE_CHECKSUM = "B" * 43 + "="  # A placeholder for an older genome version.
 CANONICAL_STALE_CHECKSUM = "A" * 43 + "="  # Canonical base64, still the wrong genome.
 

@@ -29,8 +29,9 @@ PLAIN_GENOME = SUITE / "genomes" / "genome.fa"
 
 # Toolkit 0.13.1 adopted the R4 canonical-base64 rule, so a noncanonical
 # checksum is rejected by the schema check (HDR-007) before the genome link is
-# compared. Measured across 0.7.0, 0.8.6, 0.9.0, 0.10.0, 0.11.0, 0.12.0,
-# 0.13.1 and 0.14.0 (issue #48).
+# compared. Measured across every release 0.7.0 through 0.14.0; there is no
+# 0.13.0 on PyPI, so the boundary is measured between 0.12.0 (HDR-009) and
+# 0.13.1 (HDR-007) (issue #48).
 R4_CANONICAL_SINCE = (0, 13, 1)
 
 
