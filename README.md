@@ -192,6 +192,25 @@ Header findings never add or remove feature findings, and a file without a
 header is plain, valid GFF3. Without the extra, on standard input, or in the
 browser, a header is noted (HDR-002) and not validated.
 
+### Two stale-genome checksum lanes
+
+`conformance/` carries two HDR-009 cases, because the meaning of a wrong parent
+checksum changed with the toolkit:
+
+- `hdr-009-stale-genome` is the frozen v0.4.0-era case. Its checksum
+  (`"B" * 43 + "="`) is not canonical base64. Toolkit 0.13.1 adopted the R4
+  canonical-checksum rule, so from that release the header is rejected by the
+  schema check (HDR-007) before the genome link is compared; earlier toolkits
+  report HDR-009. The bytes stay frozen.
+- `hdr-009-stale-genome-canonical` uses the same wrong genome in canonical form
+  (`"A" * 43 + "="`). It reports HDR-009 under every measured toolkit release
+  from 0.7.0 through 0.14.0, so it carries the rule across the supported range.
+
+`tests/test_header.py` asserts both, choosing the frozen case's expected rule
+from the installed toolkit version. The declared headers extra is currently
+`fair-bioheaders>=0.7,<0.9`; see issue #48 for the measured matrix and the
+proposed widening.
+
 ## Current skeleton
 
 ```bash

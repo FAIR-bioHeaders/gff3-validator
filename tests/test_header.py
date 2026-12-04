@@ -6,11 +6,13 @@ FAIR-bioHeaders-Specification spec 007 (contracts/validator.md). Every test here
 
 import io
 import json
+import re
 from pathlib import Path
 
 import pytest
 
 from gff3_validator import load_catalogue, validate
+from gff3_validator.header import toolkit_version
 
 pytestmark = pytest.mark.headers
 
@@ -24,6 +26,17 @@ CASES = {
 }
 GENOME_FHR = SUITE / "genomes" / "genome.fhr.fa"
 PLAIN_GENOME = SUITE / "genomes" / "genome.fa"
+
+# Toolkit 0.13.1 adopted the R4 canonical-base64 rule, so a noncanonical
+# checksum is rejected by the schema check (HDR-007) before the genome link is
+# compared. Measured across 0.7.0, 0.8.6, 0.9.0, 0.10.0, 0.11.0, 0.12.0,
+# 0.13.1 and 0.14.0 (issue #48).
+R4_CANONICAL_SINCE = (0, 13, 1)
+
+
+def version_tuple(text):
+    match = re.match(r"(\d+)\.(\d+)\.(\d+)", text or "")
+    return tuple(int(part) for part in match.groups()) if match else (0, 0, 0)
 
 
 def rules(report, layer_rules=None):
@@ -68,11 +81,34 @@ def test_genome_without_an_fhr_header_is_not_checked(tmp_path):
 
 
 def test_stale_genome_is_an_error_but_the_file_itself_is_consistent():
+    # Frozen v0.4.0-era bytes: the parent checksum "B"*43 + "=" is not canonical
+    # base64. Toolkit >=0.13.1 enforces the adopted R4 canonical-checksum rule,
+    # so the same file is rejected by the schema check (HDR-007) and the genome
+    # link is never compared; older toolkits reach the link and report HDR-009.
+    # The bytes are frozen deliberately; the canonical case below carries
+    # HDR-009 under every toolkit release.
     report = validate(
         SUITE / CASES["hdr-009-stale-genome"]["file"], genome=str(GENOME_FHR)
     )
+    found = rules(report)
+    if version_tuple(toolkit_version()) >= R4_CANONICAL_SINCE:
+        assert found == ["HDR-007"]
+        assert "canonical" in report.findings[0].message
+    else:
+        assert found == ["HDR-009"]
+    assert "HDR-005" not in found
+
+
+def test_canonical_stale_genome_keeps_hdr009_across_toolkit_versions():
+    # The canonical-but-wrong checksum is the cross-version HDR-009 carrier: it
+    # reports HDR-009 from 0.7.0 through 0.14.0, unlike the frozen noncanonical
+    # case above (issue #48).
+    report = validate(
+        SUITE / CASES["hdr-009-stale-genome-canonical"]["file"], genome=str(GENOME_FHR)
+    )
     assert rules(report) == ["HDR-009"]
     assert "HDR-005" not in rules(report)
+    assert report.valid is False
 
 
 def test_header_results_and_feature_results_are_separate(tmp_path):
