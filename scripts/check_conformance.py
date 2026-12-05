@@ -32,6 +32,7 @@ generic mode ignores them, as any core-only consumer can.
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -57,6 +58,47 @@ def header_support():
     except ImportError:
         return False
     return hasattr(bioheaders, "FHGFF3_SCHEMA")
+
+
+def toolkit_release():
+    """The installed fair-bioheaders release as a tuple, or None if absent.
+
+    ``findings_if`` branches key on this (issue #48): toolkit 0.13.1 adopted
+    the R4 canonical-checksum rule, so one frozen fixture is schema-rejected
+    (HDR-007) from that release while older toolkits reached the genome link
+    (HDR-009).
+    """
+    try:
+        from importlib import metadata
+
+        text = metadata.version("fair-bioheaders")
+    except Exception:
+        return None
+    return parse_release(text)
+
+
+def parse_release(text):
+    match = re.match(r"(\d+)\.(\d+)\.(\d+)", text or "")
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def case_findings(case):
+    """Findings expected under the installed toolkit generation.
+
+    The highest ``toolkit_min`` branch at or below the installed release wins;
+    without an installed toolkit the base findings stand (headers-checked
+    cases skip in that situation anyway).
+    """
+    release = toolkit_release()
+    if release is not None:
+        matched = []
+        for branch in case.get("findings_if", ()):
+            minimum = parse_release(branch["toolkit_min"])
+            if minimum is not None and release >= minimum:
+                matched.append((minimum, branch["findings"]))
+        if matched:
+            return max(matched)[1]
+    return case["findings"]
 
 
 def header_skip(case, supported):
@@ -160,6 +202,20 @@ def check_manifest(suite, manifest):
             problems.append(f"{name}: an invalid case has exactly its rule as error")
         if case["expected"] == "valid" and errors:
             problems.append(f"{name}: a valid case has error findings")
+        for branch in case.get("findings_if", ()):
+            if parse_release(branch.get("toolkit_min")) is None:
+                problems.append(f"{name}: findings_if needs a parseable toolkit_min")
+            berrors = {
+                x["rule"] for x in branch.get("findings", ()) if x["level"] == "error"
+            }
+            if case["expected"] == "invalid" and len(berrors) != 1:
+                problems.append(
+                    f"{name}: a findings_if branch has exactly one error rule"
+                )
+            if case["expected"] == "valid" and berrors:
+                problems.append(
+                    f"{name}: a valid case has error findings in findings_if"
+                )
         if case["file"].split("/")[0] != case["expected"]:
             problems.append(f"{name}: file is not in {case['expected']}/")
     implemented = implemented_rules()
@@ -272,7 +328,7 @@ def score_json(suite, case, base, timeout):
     else:
         got = "valid" if result.returncode == 0 else "invalid"
         wanted = case["expected"]
-        pairs = [("", case["findings"], report["findings"])]
+        pairs = [("", case_findings(case), report["findings"])]
     if got != wanted:
         details.append(f"exit {result.returncode}")
     for label, wanted_findings, got_findings in pairs:

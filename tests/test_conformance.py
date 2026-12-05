@@ -55,6 +55,10 @@ def test_engine_passes_case(case):
             options["header_mode"] = HEADER_MODES[option]
     report = validate(SUITE / case["file"], **options)
     actual = Counter((x.rule, x.level, x.line) for x in report.findings)
-    expected = Counter((x["rule"], x["level"], x["line"]) for x in case["findings"])
+    # findings_if: a frozen fixture scores under its generation branch when a
+    # newer toolkit is installed (issue #48); the checker owns that selection.
+    expected = Counter(
+        (x["rule"], x["level"], x["line"]) for x in load_checker().case_findings(case)
+    )
     assert actual == expected
     assert report.valid == (case["expected"] == "valid")

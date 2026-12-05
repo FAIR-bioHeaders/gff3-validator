@@ -207,9 +207,14 @@ checksum changed with the toolkit:
   from 0.7.0 through 0.14.0, so it carries the rule across the supported range.
 
 `tests/test_header.py` asserts both, choosing the frozen case's expected rule
-from the installed toolkit version. The declared headers extra is currently
-`fair-bioheaders>=0.7,<0.9`; see issue #48 for the measured matrix and the
-proposed widening.
+from the installed toolkit version; `conformance/manifest.json` carries the
+same choice as a version-scoped `findings_if` branch on the frozen case, and
+`scripts/check_conformance.py` plus `tests/test_conformance.py` score through
+it, so the suite passes under every supported toolkit generation (issue #48).
+The headers extra is marker-split around the toolkit's 3.10 floor —
+`<0.14.1` below Python 3.10, `<0.15` from 3.10 up — so a 3.9 install keeps
+working headers (0.14.0) while 3.10+ resolves the fixed toolkit; see issue #48
+for the measured resolution matrix.
 
 ## Current skeleton
 
