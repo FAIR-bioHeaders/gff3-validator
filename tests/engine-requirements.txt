@@ -1,5 +1,0 @@
-# The published opt-in Rust backend for the engine CI lane (issue #48).
-# Installed with --require-hashes --no-deps next to the headers extra; the
-# toolkit refuses an engine whose ABI it does not declare, so this pin is
-# load-bearing. PyPI digests read 2026-12-05.
-fair-bioheaders-tools==0.5.0 --hash=sha256:19b7dfcb6c92b8a3b037a5ebf475fc432306a433a6f562f4b00f02048125b19c

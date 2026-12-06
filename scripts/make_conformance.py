@@ -31,6 +31,11 @@ import sys
 import zlib
 from pathlib import Path
 
+# Shared parser and the single copy of the 0.13.1 threshold live in
+# check_conformance (issue #48 review); both scripts run from this directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_conformance import R4_CANONICAL_SINCE, parse_release  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "conformance"
 GENERATED_DIRECTORIES = ("valid", "invalid", "genomes", "profiles")
@@ -1883,7 +1888,9 @@ header_case(
     genome=GENOME_FHR,
     findings_if=[
         {
-            "toolkit_min": "0.13.1",
+            # One copy of the threshold: R4_CANONICAL_SINCE in
+            # check_conformance.py (issue #48 review).
+            "toolkit_min": ".".join(str(part) for part in R4_CANONICAL_SINCE),
             "description": "R4 canonical-checksum rule (issue #48): the header "
             "fails the schema check before the genome link is compared.",
             "findings": [f("HDR-007", "error", None)],
@@ -2182,8 +2189,7 @@ def check_cases():
         if entry["rule"]:
             assert entry["rule"] in {x["rule"] for x in entry["findings"]}, entry["id"]
         for branch in entry.get("findings_if", ()):
-            version = tuple(int(p) for p in branch["toolkit_min"].split("."))
-            assert version, entry["id"]
+            assert parse_release(branch["toolkit_min"]) is not None, entry["id"]
             berrors = {x["rule"] for x in branch["findings"] if x["level"] == "error"}
             if entry["expected"] == "invalid":
                 assert len(berrors) == 1, entry["id"]
