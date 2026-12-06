@@ -19,8 +19,9 @@ The issue originally named `conformance/fixtures/valid/fhgff3_header.gff3`;
 that path does not exist. The historical input is under `tests/fixtures/`.
 A URL replacement would not repair its other missing/invalid metadata.
 
-The declared optional dependency remains `fair-bioheaders>=0.7,<0.9`. The
-companion targets a release that this runtime bundles; it does **not** claim
+The declared optional dependency is marker-split (issue #48):
+`fair-bioheaders>=0.7,<0.14.1` below Python 3.10 and `>=0.7,<0.15` from 3.10
+up. The companion targets a release that this runtime bundles; it does **not** claim
 support for the family's newer specification `v0.6.0` or change package pins.
 The complete companion is reused, not copied or regenerated to rewrite history.
 

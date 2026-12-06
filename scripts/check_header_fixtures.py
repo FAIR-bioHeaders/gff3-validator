@@ -3,7 +3,8 @@
 No dependency or fixture is modified. Run each mode in its own package environment:
 --mode unavailable for a core-only install, --mode checked with the declared headers
 extra. The historical file is not a complete FHGFF3 instance. The companion uses
-immutable v0.4.0, supported by the declared fair-bioheaders >=0.7,<0.9 range;
+immutable v0.4.0, supported by the declared fair-bioheaders range (>=0.7,<0.14.1
+below Python 3.10 and >=0.7,<0.15 from 3.10 up, issue #48);
 this is not a claim of support for the family's newer v0.6.0 release.
 """
 

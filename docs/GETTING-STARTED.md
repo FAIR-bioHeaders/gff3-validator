@@ -12,7 +12,8 @@ gff3-validate --help
 
 The published 0.1.0 wheel is distinct from current source. In particular, its
 optional `headers` extra pins `fair-bioheaders>=0.4,<0.5`; current source declares
-`>=0.7,<0.9`. Neither installation should be described as supporting all current
+a marker split (issue #48): `>=0.7,<0.14.1` below Python 3.10 and `>=0.7,<0.15`
+from 3.10 up. Neither installation should be described as supporting all current
 family contracts. Core validation needs no toolkit. For header work inspect the
 installed dependency/version and the actual report; HDR-002/not-run is not a
 header pass. This documentation task does not repin or publish the validator.

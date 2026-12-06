@@ -6,7 +6,6 @@ FAIR-bioHeaders-Specification spec 007 (contracts/validator.md). Every test here
 
 import io
 import json
-import re
 from pathlib import Path
 
 import pytest
@@ -27,22 +26,30 @@ CASES = {
 GENOME_FHR = SUITE / "genomes" / "genome.fhr.fa"
 PLAIN_GENOME = SUITE / "genomes" / "genome.fa"
 
-# Toolkit 0.13.1 adopted the R4 canonical-base64 rule, so a noncanonical
-# checksum is rejected by the schema check (HDR-007) before the genome link is
-# compared. Measured across every release 0.7.0 through 0.14.0; there is no
-# 0.13.0 on PyPI, so the boundary is measured between 0.12.0 (HDR-009) and
-# 0.13.1 (HDR-007) (issue #48).
-R4_CANONICAL_SINCE = (0, 13, 1)
+# One shared parser and one copy of the 0.13.1 threshold (issue #48 review):
+# both live in scripts/check_conformance.py. Toolkit 0.13.1 adopted the R4
+# canonical-base64 rule, so a noncanonical checksum is rejected by the schema
+# check (HDR-007) before the genome link is compared. Measured across every
+# release 0.7.0 through 0.14.0; there is no 0.13.0 on PyPI, so the boundary is
+# measured between 0.12.0 (HDR-009) and 0.13.1 (HDR-007).
+import importlib.util  # noqa: E402
+
+_checker_spec = importlib.util.spec_from_file_location(
+    "check_conformance_for_gate",
+    Path(__file__).resolve().parents[1] / "scripts" / "check_conformance.py",
+)
+_checker = importlib.util.module_from_spec(_checker_spec)
+_checker_spec.loader.exec_module(_checker)
+R4_CANONICAL_SINCE = _checker.R4_CANONICAL_SINCE
 
 
 def version_tuple(text):
-    """``(major, minor, patch)`` from a toolkit version, or ``None`` if unparseable.
+    """``(major, minor, patch)`` or ``None``; delegates to the shared parser.
 
     ``toolkit_version()`` returns ``"unknown"`` when ``bioheaders`` has no
     ``__version__``; that must not silently select a branch.
     """
-    match = re.match(r"(\d+)\.(\d+)\.(\d+)", text or "")
-    return tuple(int(part) for part in match.groups()) if match else None
+    return _checker.parse_release(text)
 
 
 def rules(report, layer_rules=None):

@@ -1912,7 +1912,20 @@
       "status": "extension:fhgff3",
       "genome": "genomes/genome.fhr.fa",
       "headers": "checked",
-      "description": "The annotates checksum names another genome version than genomes/genome.fhr.fa."
+      "findings_if": [
+        {
+          "toolkit_min": "0.13.1",
+          "description": "R4 canonical-checksum rule (issue #48): the header fails the schema check before the genome link is compared.",
+          "findings": [
+            {
+              "rule": "HDR-007",
+              "level": "error",
+              "line": null
+            }
+          ]
+        }
+      ],
+      "description": "The annotates checksum names another genome version than genomes/genome.fhr.fa. Frozen v0.4.0-era bytes: the noncanonical checksum is schema-rejected under R4 (HDR-007) from toolkit 0.13.1; see the findings_if branch (issue #48)."
     },
     {
       "id": "hdr-009-stale-genome-canonical",

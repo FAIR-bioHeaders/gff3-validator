@@ -58,6 +58,7 @@ Each case has:
 | `genome` | Cases that need the genome FASTA: its path |
 | `options` | Cases that need a validator option: `require_header` or `no_header` (FAIR-bioHeaders header checks) |
 | `headers` | FHGFF3 header cases: `checked` when the findings assume header checks (the headers extra with FHGFF3 support), `unavailable` when they assume none. `scripts/check_conformance.py` runs each only in the matching environment |
+| `findings_if` | Optional, header cases only (never on profile cases): a list of `{toolkit_min, description, findings}` branches. When the fair-bioheaders release being scored is at least `toolkit_min`, that branch's `findings` replace `findings`; the highest matching branch wins and an uninstalled toolkit scores the base. The version is read from the interpreter running `check_conformance.py`, so in `--gff3-validate` mode the CLI under test must be installed in the same environment. The case's `expected` verdict never changes — only which rule id carries it (issue #48: the frozen `hdr-009-stale-genome` case is HDR-009 below 0.13.1 and HDR-007 from it up, the R4 canonical-checksum rule) |
 | `description` | What the file contains and why it gets its outcome |
 
 Levels: `error` makes a file invalid; `warning` (probably a mistake) and

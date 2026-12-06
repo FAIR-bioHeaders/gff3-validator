@@ -32,6 +32,7 @@ generic mode ignores them, as any core-only consumer can.
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -57,6 +58,61 @@ def header_support():
     except ImportError:
         return False
     return hasattr(bioheaders, "FHGFF3_SCHEMA")
+
+
+def parse_release(text):
+    match = re.match(r"(\d+)\.(\d+)\.(\d+)", text or "")
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+# Single copy of the boundary at which the toolkit adopted the R4
+# canonical-base64 rule (issue #48; measured between 0.12.0 and 0.13.1, there
+# is no 0.13.0 on PyPI). make_conformance.py and tests/test_header.py import
+# this instead of restating it.
+R4_CANONICAL_SINCE = (0, 13, 1)
+
+
+def toolkit_release():
+    """The installed fair-bioheaders release as a tuple, or None if absent.
+
+    ``findings_if`` branches key on this. A version that IS installed but
+    does not parse (e.g. ``0.15.dev0``) raises instead of silently scoring
+    the base findings — the same loud-failure fix #49 made in
+    ``tests/test_header.py``.
+    """
+    from importlib import metadata
+
+    try:
+        text = metadata.version("fair-bioheaders")
+    except metadata.PackageNotFoundError:
+        return None
+    release = parse_release(text)
+    if release is None:
+        raise ValueError(f"unparseable fair-bioheaders version: {text!r}")
+    return release
+
+
+def case_findings(case):
+    """Findings expected under the toolkit generation of THIS interpreter.
+
+    The branch with the highest ``toolkit_min`` at or below the installed
+    release wins; without an installed toolkit the base findings stand
+    (headers-checked cases skip in that situation anyway). In
+    ``--gff3-validate`` mode the CLI under test must live in the same Python
+    environment as this script (the repository CI and the measured lanes of
+    issue #48 do), because the expectation is selected here, not asked from
+    the CLI.
+    """
+    release = toolkit_release()
+    if release is not None:
+        matched = []
+        for branch in case.get("findings_if", ()):
+            minimum = parse_release(branch["toolkit_min"])
+            if minimum is not None and release >= minimum:
+                matched.append((minimum, branch["findings"]))
+        if matched:
+            return max(matched, key=lambda m: m[0])[1]
+    return case["findings"]
 
 
 def header_skip(case, supported):
@@ -160,6 +216,23 @@ def check_manifest(suite, manifest):
             problems.append(f"{name}: an invalid case has exactly its rule as error")
         if case["expected"] == "valid" and errors:
             problems.append(f"{name}: a valid case has error findings")
+        for branch in case.get("findings_if", ()):
+            if parse_release(branch.get("toolkit_min")) is None:
+                problems.append(f"{name}: findings_if needs a parseable toolkit_min")
+            berrors = {
+                x["rule"] for x in branch.get("findings", ()) if x["level"] == "error"
+            }
+            if case["expected"] == "invalid" and len(berrors) != 1:
+                problems.append(
+                    f"{name}: a findings_if branch has exactly one error rule"
+                )
+            if case["expected"] == "valid" and berrors:
+                problems.append(
+                    f"{name}: a valid case has error findings in findings_if"
+                )
+        mins = [b.get("toolkit_min") for b in case.get("findings_if", ())]
+        if len(mins) != len(set(mins)):
+            problems.append(f"{name}: duplicate toolkit_min in findings_if")
         if case["file"].split("/")[0] != case["expected"]:
             problems.append(f"{name}: file is not in {case['expected']}/")
     implemented = implemented_rules()
@@ -188,6 +261,8 @@ def check_profile_cases(suite, manifest, statuses, seen):
             f"extension:{case['profile']}"
         ):
             problems.append(f"{name}: status must be extension:{case['profile']}")
+        if case.get("findings_if"):
+            problems.append(f"{name}: findings_if does not apply to profile cases")
         if case["expected"] != "valid" or any(
             x["level"] == "error" for x in case["findings"]
         ):
@@ -272,7 +347,7 @@ def score_json(suite, case, base, timeout):
     else:
         got = "valid" if result.returncode == 0 else "invalid"
         wanted = case["expected"]
-        pairs = [("", case["findings"], report["findings"])]
+        pairs = [("", case_findings(case), report["findings"])]
     if got != wanted:
         details.append(f"exit {result.returncode}")
     for label, wanted_findings, got_findings in pairs:

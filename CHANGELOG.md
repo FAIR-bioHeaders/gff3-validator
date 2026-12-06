@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- The optional `headers` extra widened by measured marker split (issue #48):
+  `fair-bioheaders>=0.7,<0.14.1` below Python 3.10 and `>=0.7,<0.15` from
+  3.10 up, replacing `>=0.7,<0.9` (which resolved to 0.8.x/locked 0.8.0).
+  The split is a transitional measure for poetry's single lock covering
+  `^3.9`; pip and uv already keep 0.14.1 off 3.9 through its own
+  `Requires-Python`. A follow-up will drop 3.9 and collapse the range.
+- The frozen `hdr-009-stale-genome` conformance case gains a version-scoped
+  `findings_if` branch (issue #48): from toolkit 0.13.1, which adopted the R4
+  canonical-checksum rule, the noncanonical parent checksum is schema-rejected
+  (HDR-007) before the genome link is compared; older toolkits still reach
+  HDR-009. The fixture bytes are untouched, the case stays `invalid` under
+  every toolkit, and `hdr-009-stale-genome-canonical` keeps carrying HDR-009
+  across the range. `scripts/check_conformance.py` and
+  `tests/test_conformance.py` select the branch the way
+  `tests/test_header.py` already did.
+
 - `gff3_validator.reader.iter_lines` now splits lines at a lone CR as well as
   LF and CRLF, per FAIR-bioHeaders-Specification `docs/FORMAT.md` rule R1
   ("A line ends at LF, at CRLF, or at a CR that is not followed by LF").

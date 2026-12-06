@@ -31,6 +31,11 @@ import sys
 import zlib
 from pathlib import Path
 
+# Shared parser and the single copy of the 0.13.1 threshold live in
+# check_conformance (issue #48 review); both scripts run from this directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_conformance import R4_CANONICAL_SINCE, parse_release  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "conformance"
 GENERATED_DIRECTORIES = ("valid", "invalid", "genomes", "profiles")
@@ -112,6 +117,7 @@ def case(
     ending="\n",
     raw=None,
     headers=None,
+    findings_if=None,
 ):
     """Register one case.
 
@@ -120,6 +126,11 @@ def case(
     ``headers`` is ``"checked"`` for a case whose findings assume FHGFF3 header
     checks (the headers extra with FHGFF3 support) and ``"unavailable"`` for
     one that assumes they cannot run.
+    ``findings_if`` is a list of ``{"toolkit_min", "findings", "description"}``
+    branches: when the installed fair-bioheaders release is at least
+    ``toolkit_min``, its ``findings`` replace ``findings`` for scoring
+    (issue #48: a frozen fixture whose meaning changed with a toolkit
+    generation; the case's expected verdict itself never changes).
     """
     assert verdict in ("valid", "invalid")
     assert (status == "proposed") == (open_question is not None), id
@@ -144,6 +155,8 @@ def case(
         entry["options"] = options
     if headers:
         entry["headers"] = headers
+    if findings_if:
+        entry["findings_if"] = list(findings_if)
     entry["description"] = description
     CASES.append((entry, data))
 
@@ -1781,7 +1794,9 @@ def fhgff3_file(header=None, before=(), after=(), body=ANNOTATION, tail=()):
     return data + "".join(x + "\n" for x in tail).encode()
 
 
-def header_case(id, verdict, raw, rule, level, description, genome=None):
+def header_case(
+    id, verdict, raw, rule, level, description, genome=None, findings_if=None
+):
     case(
         id,
         verdict,
@@ -1794,6 +1809,7 @@ def header_case(id, verdict, raw, rule, level, description, genome=None):
         headers="checked",
         genome=genome,
         description=description,
+        findings_if=findings_if,
     )
 
 
@@ -1865,8 +1881,21 @@ header_case(
     fhgff3_file(header=fhgff3_header(genome_checksum=STALE_CHECKSUM)),
     "HDR-009",
     "error",
-    "The annotates checksum names another genome version than genomes/genome.fhr.fa.",
+    "The annotates checksum names another genome version than "
+    "genomes/genome.fhr.fa. Frozen v0.4.0-era bytes: the noncanonical "
+    "checksum is schema-rejected under R4 (HDR-007) from toolkit 0.13.1; "
+    "see the findings_if branch (issue #48).",
     genome=GENOME_FHR,
+    findings_if=[
+        {
+            # One copy of the threshold: R4_CANONICAL_SINCE in
+            # check_conformance.py (issue #48 review).
+            "toolkit_min": ".".join(str(part) for part in R4_CANONICAL_SINCE),
+            "description": "R4 canonical-checksum rule (issue #48): the header "
+            "fails the schema check before the genome link is compared.",
+            "findings": [f("HDR-007", "error", None)],
+        }
+    ],
 )
 header_case(
     "hdr-009-stale-genome-canonical",
@@ -2159,6 +2188,13 @@ def check_cases():
             assert not errors, entry["id"]
         if entry["rule"]:
             assert entry["rule"] in {x["rule"] for x in entry["findings"]}, entry["id"]
+        for branch in entry.get("findings_if", ()):
+            assert parse_release(branch["toolkit_min"]) is not None, entry["id"]
+            berrors = {x["rule"] for x in branch["findings"] if x["level"] == "error"}
+            if entry["expected"] == "invalid":
+                assert len(berrors) == 1, entry["id"]
+            else:
+                assert not berrors, entry["id"]
     for entry, _ in PROFILE_CASES:
         assert entry["id"] not in seen, entry["id"]
         seen.add(entry["id"])
