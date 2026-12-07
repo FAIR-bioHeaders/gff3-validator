@@ -1,5 +1,7 @@
 # gff3-validator
 
+[![gff3-validator concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24900703.svg)](https://doi.org/10.5281/zenodo.24900703)
+
 A one-stop validator for [GFF3](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md)
 annotation files, developed by FAIR-bioHeaders with review requested from the
 Sequence Ontology (SO) group; endorsement is not implied.
@@ -18,6 +20,10 @@ Sequence Ontology (SO) group; endorsement is not implied.
 > with `pip install gff3-validator`, or use it in the browser at
 > https://fhref.org/gff3-validator/. Rule ids, levels and
 > output formats may still change before 1.0.
+
+## Citing the validator
+
+Cite [gff3-validator v0.1.0 on Zenodo](https://doi.org/10.5281/zenodo.24900704) for the source used in the [GitHub release](https://github.com/FAIR-bioHeaders/gff3-validator/releases/tag/v0.1.0). The [concept DOI](https://doi.org/10.5281/zenodo.24900703) identifies the software across versions. The archived code carries the [MIT license from that tag](https://github.com/FAIR-bioHeaders/gff3-validator/blob/50573e99895f8516db4c478e646571d5f2918442/LICENSE).
 
 ## Start here
 
