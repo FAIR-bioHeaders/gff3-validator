@@ -1,6 +1,6 @@
 # Post-publication validator lane (gated SOLELY on fair-bioheaders 0.14.1 on PyPI)
 
-Trigger: PyPI shows `fair-bioheaders==0.14.1` (tag `v0.14.1` @ `22426e8` by David;
+Trigger: PyPI shows `fair-bioheaders==0.14.1` (tag `v0.14.1` @ `f12e49f4458369006224bc29eb2a9e3105e12e49` (ratified by Adam on #4 after the #39 fixup; was `22426e8`) by David;
 publisher molikd / backup adamjohnwright; packet Tools-Python #4 7443140819).
 Then, on a branch from current main:
 1. `poetry update fair-bioheaders` — one-package bump; the ≥3.10 marker branch
