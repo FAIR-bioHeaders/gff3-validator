@@ -1,5 +1,7 @@
 # gff3-validator
 
+[![gff3-validator concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24900703.svg)](https://doi.org/10.5281/zenodo.24900703)
+
 A one-stop validator for [GFF3](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md)
 annotation files, developed by FAIR-bioHeaders with review requested from the
 Sequence Ontology (SO) group; endorsement is not implied.
