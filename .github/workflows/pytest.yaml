@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        python: ['3.9', '3.12', '3.13']
+        python: ['3.9', '3.10', '3.12', '3.13']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -55,6 +55,17 @@ jobs:
           /tmp/wheel-check/bin/python -m pip install "$(find "$GITHUB_WORKSPACE/dist" -maxdepth 1 -name '*.whl' -print -quit)[headers]"
           /tmp/wheel-check/bin/python "$GITHUB_WORKSPACE/scripts/check_header_fixtures.py" \
             --gff3-validate /tmp/wheel-check/bin/gff3-validate --mode checked
+
+      - name: Check the built wheel with the proposed minimum headers dependency
+        if: ${{ matrix.python == '3.10' }}
+        run: |
+          python -m venv /tmp/wheel-headers-min
+          /tmp/wheel-headers-min/bin/python -m pip install "$(find dist -maxdepth 1 -name '*.whl' -print -quit)[headers]" 'fair-bioheaders==0.13.1'
+          cd /tmp
+          /tmp/wheel-headers-min/bin/python -c 'from importlib.metadata import version; assert version("fair-bioheaders") == "0.13.1"'
+          /tmp/wheel-headers-min/bin/gff3-validate --version
+          /tmp/wheel-headers-min/bin/python "$GITHUB_WORKSPACE/scripts/check_header_fixtures.py" \
+            --gff3-validate /tmp/wheel-headers-min/bin/gff3-validate --mode checked
 
   engine:
     # The opt-in Rust backend on the released pair (issue #48): the headers
